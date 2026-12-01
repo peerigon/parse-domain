@@ -23,7 +23,7 @@
     "@peerigon/configs": "^27.1.0",
     "@secretlint/secretlint-rule-preset-recommend": "^13.1.0",
     "@types/node": "^26.6.6",
-    "@vitest/coverage-v8": "^5.0.5",
+    "@vitest/coverage-v8": "^5.1.1",
     "eslint": "^10.13.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.0",
