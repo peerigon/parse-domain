@@ -21,7 +21,7 @@
   "devDependencies": {
     "@eslint/mcp": "^0.3.15",
     "@peerigon/configs": "^27.1.0",
-    "@secretlint/secretlint-rule-preset-recommend": "^13.0.7",
+    "@secretlint/secretlint-rule-preset-recommend": "^13.1.0",
     "@types/node": "^26.6.6",
     "@vitest/coverage-v8": "^5.0.5",
     "eslint": "^10.13.0",
