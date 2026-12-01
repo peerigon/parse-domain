@@ -30,7 +30,7 @@
     "npm-run-all2": "^9.0.4",
     "oxfmt": "^0.66.0",
     "oxlint": "^1.89.0",
-    "oxlint-tsgolint": "^7.0.2005",
+    "oxlint-tsgolint": "^7.0.2008",
     "pin-github-action": "^3.5.1",
     "secretlint": "^13.0.7",
     "ts-lsp-mcp": "0.1.3",
