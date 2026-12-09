@@ -30,7 +30,7 @@ This project uses npm scripts for all development tasks:
 - **Update PSL**: `npm run build:update` - Download latest public suffix list
 
 **Important**: Use the typescript-lsp MCP (`getDiagnostics`, `getTypeAtPosition`, `getDefinition`, etc.) for type information
-**Important**: Use the vitest-server MCP to run individual tests.
+**Important**: Run individual tests with `npx vitest --run <file>` (a path or a name filter), never the whole suite while iterating.
 **Important**: Use the eslint MCP to check for linting errors.
 
 ## Project Structure
@@ -50,7 +50,7 @@ This project uses npm scripts for all development tasks:
 
 ## Commit Messages
 
-Use [Conventional Commits](https://www.conventionalcommits.org/) for all commit messages (e.g. `feat: ...`, `fix: ...`, `chore: ...`).
+Use [Conventional Commits](https://www.conventionalcommits.org/) for all commit messages (e.g. `feat: ...`, `fix: ...`, `chore: ...`). This is enforced by commitlint via a `commit-msg` git hook (`.husky/commit-msg`, config in `commitlint.config.js`) for local feedback, and by `.github/workflows/lint-pr-title.yml`, which lints the PR title in CI — the authoritative check, since `main` uses squash-merge with the PR title as the commit message.
 
 ## Template as a git remote
 
@@ -61,6 +61,16 @@ git remote set-url --push template DISABLED
 ```
 
 Verify with `git remote -v`: `template` should show a normal fetch URL and `DISABLED` (or empty) for push.
+
+## Opening pull requests
+
+The `template` remote makes `gh` (and the web UI) default a new PR's base to the upstream template repo, so checks that depend on this repo (CODEOWNERS, rulesets) fail against the wrong repository. Run once per clone:
+
+```bash
+gh repo set-default peerigon/parse-domain
+```
+
+Verify with `gh repo set-default --view`, or pass `--repo peerigon/parse-domain` to `gh pr create`.
 
 ## Pulling Updates from Template
 

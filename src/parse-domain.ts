@@ -1,8 +1,8 @@
-import { NO_HOSTNAME } from "./from-url.js";
+import type { NO_HOSTNAME } from "./from-url.js";
 import {
   SanitizationResultType,
   sanitize,
-  Validation,
+  type Validation,
   type SanitizationResultValidIp,
   type ValidationError,
 } from "./sanitize.js";
