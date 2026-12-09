@@ -1,6 +1,6 @@
 import { ipVersion } from "is-ip";
 
-import { NO_HOSTNAME } from "./from-url.js";
+import type { NO_HOSTNAME } from "./from-url.js";
 import type { Label } from "./parse-domain.js";
 
 // See https://en.wikipedia.org/wiki/Domain_name

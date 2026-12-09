@@ -16,9 +16,6 @@
       "type": "non_fast_forward"
     },
     {
-      "type": "required_linear_history"
-    },
-    {
       "type": "required_signatures"
     },
     {
@@ -27,7 +24,7 @@
         "required_approving_review_count": 0,
         "dismiss_stale_reviews_on_push": true,
         "require_code_owner_review": false,
-        "allowed_merge_methods": ["squash"]
+        "allowed_merge_methods": ["squash", "merge"]
       }
     },
     {
@@ -36,7 +33,11 @@
         "do_not_enforce_on_create": false,
         "required_status_checks": [
           {
-            "context": "test",
+            "context": "🧪 Test and 🚀 Release",
+            "integration_id": 15368
+          },
+          {
+            "context": "🔍 Lint PR Title",
             "integration_id": 15368
           }
         ]
