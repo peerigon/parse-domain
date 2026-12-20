@@ -712,7 +712,7 @@ oracleProperty({
     authority:
       'README, "Effective top-level domains", "Effective TLDs !== TLDs acknowledged by ICANN", "`domain` can also be `undefined`"; test "accepts uppercase letters and preserves the case"; publicsuffix.org, "Algorithm".',
     limits:
-      "Runs on the fixture list only. How the two sections combine is not checked on generated lists: the fixture has no exception in one section that covers a rule in the other. Rules below an exception within one section are checked over generated lists by the PSL pipeline oracle.",
+      "Runs on the fixture list only, which has no rule below an exception and no exception in one section over a rule in the other; the PSL pipeline oracle checks both, and the lookup over both sections that parseDomain uses, over generated lists.",
   },
   histories,
   resolve,

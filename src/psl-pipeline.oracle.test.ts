@@ -204,13 +204,15 @@ const expectedTrie = (rules: Array<string>): TrieView => {
 
 const missingMarker = (plan: Plan) => plan.history.missingMarker !== "none";
 
+type Section = "icann" | "private" | "whole";
+
 type Expected = {
   /** What buildTries owes for the decorated text: the two tries, or a throw. */
   read: { threw: boolean; icann?: TrieView; private?: TrieView };
   /** The trie the round trip owes, for the plain ICANN rules in punycode. */
   roundTrip: TrieView;
-  /** For each hostname and section, the suffixes the lookup may return. */
-  lookups: Array<{ icann: Array<Array<string>>; private: Array<Array<string>> }>;
+  /** For each hostname, the suffixes the lookup may return per section and for the whole list. */
+  lookups: Array<Record<Section, Array<Array<string>>>>;
   reached: Array<string>;
 };
 
@@ -218,9 +220,28 @@ const model = (plan: Plan): Expected => {
   const reached = new Set<string>();
   const icannRules = readSection(plan.plain, "ICANN");
   const privateRules = readSection(plan.plain, "PRIVATE");
-  const sets = { icann: toRuleSet(icannRules), private: toRuleSet(privateRules) };
-  const suffixes = (host: Array<string>, section: "icann" | "private") =>
+  const sets = {
+    icann: toRuleSet(icannRules),
+    private: toRuleSet(privateRules),
+    whole: toRuleSet([...icannRules, ...privateRules]),
+  };
+  const suffixes = (host: Array<string>, section: Section) =>
     suffixLengths(host, sets[section], reached).map((k) => (k === 0 ? [] : host.slice(-k)));
+  const lookups = plan.hosts.map((host) => ({
+    icann: suffixes(host, "icann"),
+    private: suffixes(host, "private"),
+    whole: suffixes(host, "whole"),
+  }));
+
+  // A rule in one section changes what the other section's rules give.
+  if (
+    lookups.some(
+      (lookup) =>
+        lookup.whole[0]!.length !== Math.max(lookup.icann[0]!.length, lookup.private[0]!.length),
+    )
+  ) {
+    reached.add("sections-interact");
+  }
 
   if (missingMarker(plan)) reached.add("missing-marker");
   if (plan.history.crlf) reached.add("crlf");
@@ -242,10 +263,7 @@ const model = (plan: Plan): Expected => {
           private: expectedTrie(readSection(plan.decorated, "PRIVATE")),
         },
     roundTrip: expectedTrie(plan.rules.icann.map((rule) => toAsciiRuleKeepingMarks(rule))),
-    lookups: plan.hosts.map((host) => ({
-      icann: suffixes(host, "icann"),
-      private: suffixes(host, "private"),
-    })),
+    lookups,
     reached: [...reached],
   };
 };
@@ -295,6 +313,7 @@ const driver = (plan: Plan, observe: (checkpoint: string, value: unknown) => voi
     return plan.hosts.map((host) => ({
       icann: lookUpTldsInTrie(host, icann),
       private: lookUpTldsInTrie(host, privateTrie),
+      whole: lookUpTldsInTrie(host, icann, privateTrie),
     }));
   });
   attempt(observe, "past root", () => {
@@ -338,10 +357,10 @@ const checks: Record<
     if (lookups?.threw !== false) {
       return differs("lookups", "lookup", lookups, { threw: false }) ?? pass;
     }
-    const actual = lookups.value as Array<{ icann: Array<string>; private: Array<string> }>;
+    const actual = lookups.value as Array<Record<Section, Array<string>>>;
 
     for (const [index, allowed] of expected.lookups.entries()) {
-      for (const section of ["icann", "private"] as const) {
+      for (const section of ["icann", "private", "whole"] as const) {
         const got = actual[index]?.[section];
 
         if (
@@ -429,6 +448,16 @@ const constructed = [
       }),
   },
   {
+    name: "exception in one section over a rule in the other",
+    enters: ["sections-interact"],
+    build: (): History =>
+      history({
+        icann: [spec({ kind: "exception", labels: ["c"], extra: "a" })],
+        private: [spec({ labels: ["b", "a", "c"] })],
+        hosts: [["a", "b", "a", "c"]],
+      }),
+  },
+  {
     name: "wildcard",
     enters: ["wildcard"],
     build: (): History =>
@@ -495,6 +524,7 @@ const histories = {
     "exception",
     "nested-exceptions",
     "rule-below-exception",
+    "sections-interact",
     "wildcard",
     "path-only",
     "deep-rule",
@@ -599,7 +629,7 @@ oracleProperty({
   owns: ["src/trie/look-up.ts#lookUpTldsInTrie"],
   law: {
     statement:
-      "For every well-formed list (a wildcard only leftmost, an exception only under a wildcard) and every hostname, the lookup through buildTries, serializeTrie and parseTrie returns the suffix the publicsuffix.org algorithm picks for that section, case-insensitively and in the hostname's case; a top-level label from the list is a suffix even when no rule matches it.",
+      "For every well-formed list (a wildcard only leftmost, an exception only under a wildcard) and every hostname, the lookup through buildTries, serializeTrie and parseTrie returns the suffix the publicsuffix.org algorithm picks for that section, and given both tries the one it picks for the whole list, case-insensitively and in the hostname's case; a top-level label from the list is a suffix even when no rule matches it.",
     authority:
       'publicsuffix.org, "Algorithm"; fixes #267 and #269. Exceptions only under a wildcard: decision by Johannes Ewald (GitHub jhnns), 2026-12-19. The longest of two matching exceptions wins: decision by Johannes Ewald (GitHub jhnns), 2026-12-20.',
     limits: "Hostnames use a seven-label alphabet, so labels collide and rules nest often.",
