@@ -363,7 +363,8 @@ describe(parseDomain.name, () => {
         expect.objectContaining({
           type: ValidationErrorType.DomainMaxLength,
           message: `Domain "${domain}" is too long. Domain is 254 octets long but should not be longer than 253.`,
-          column: 254,
+          // The 127th "ä" holds the 254th octet
+          column: 127,
         }),
       ]),
     });

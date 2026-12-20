@@ -87,11 +87,25 @@ const createNoHostnameError = (input: unknown) => {
   };
 };
 
+/** The 1-based column of the first character that does not fit into DOMAIN_LENGTH_MAX octets. */
+const columnOfFirstOctetOverLimit = (domain: string) => {
+  let octets = 0;
+  let column = 1;
+
+  for (const char of domain) {
+    octets += textEncoder.encode(char).length;
+    if (octets > DOMAIN_LENGTH_MAX) break;
+    column += char.length;
+  }
+
+  return column;
+};
+
 const createDomainMaxLengthError = (domain: string, length: number) => {
   return {
     type: ValidationErrorType.DomainMaxLength,
     message: `Domain "${domain}" is too long. Domain is ${length} octets long but should not be longer than ${DOMAIN_LENGTH_MAX}.`,
-    column: length,
+    column: columnOfFirstOctetOverLimit(domain),
   };
 };
 
