@@ -16,7 +16,7 @@ export const serializeTrie = (root: TrieRootNode): string => {
 	      co   gov   静岡   岐阜
 
 	And the textual representation of the trie looks like this:
-	com|uk>co,gov|jp>静岡,岐阜|موقع
+	com,uk>co,gov<jp>静岡,岐阜<موقع
 	*/
   type QueueItem = TrieChildNode | typeof UP;
   let serialized = "";
