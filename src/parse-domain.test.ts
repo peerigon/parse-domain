@@ -399,6 +399,16 @@ describe(parseDomain.name, () => {
         }),
       ]),
     });
+    expect(parseDomain("www.a_b.com")).toMatchObject({
+      type: ParseResultType.Invalid,
+      errors: expect.arrayContaining([
+        expect.objectContaining({
+          type: ValidationErrorType.LabelInvalidCharacter,
+          message: 'Label "a_b" contains invalid character "_" at column 6.',
+          column: 6,
+        }),
+      ]),
+    });
   });
 
   test("accepts any character as labels with Validation.Lax", () => {
