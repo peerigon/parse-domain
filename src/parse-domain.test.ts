@@ -226,6 +226,10 @@ describe(parseDomain.name, () => {
       type: ParseResultType.Reserved,
       labels: ["www", "some", "local"],
     });
+    expect(parseDomain("www.Example.LOCALHOST")).toMatchObject({
+      type: ParseResultType.Reserved,
+      labels: ["www", "Example", "LOCALHOST"],
+    });
   });
 
   test("returns type ParseResultType.Reserved for an empty string", () => {

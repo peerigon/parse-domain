@@ -151,7 +151,7 @@ export const parseDomain = (
   const lastLabel = labels[labels.length - 1];
   if (
     hostname === "" ||
-    (lastLabel !== undefined && RESERVED_TOP_LEVEL_DOMAINS.includes(lastLabel))
+    (lastLabel !== undefined && RESERVED_TOP_LEVEL_DOMAINS.includes(lastLabel.toLowerCase()))
   ) {
     return {
       type: ParseResultType.Reserved,
