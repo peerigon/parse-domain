@@ -1,4 +1,4 @@
-import { ipVersion } from "is-ip";
+import { ipVersion, isIPv6 } from "is-ip";
 
 import type { NO_HOSTNAME } from "./from-url.js";
 import type { Label } from "./parse-domain.js";
@@ -159,9 +159,13 @@ export const sanitize = (
   // See https://tools.ietf.org/html/rfc3986#section-3.2.2
   const isBracketed = input.startsWith("[") && input.endsWith("]");
   const inputTrimmedAsIp = isBracketed ? input.slice(1, -1) : input;
-  const ipVersionOfInput = ipVersion(inputTrimmedAsIp);
+  const ipVersionOfInput = isBracketed
+    ? isIPv6(inputTrimmedAsIp)
+      ? 6
+      : undefined
+    : ipVersion(inputTrimmedAsIp);
 
-  if (ipVersionOfInput !== undefined && (!isBracketed || ipVersionOfInput === 6)) {
+  if (ipVersionOfInput !== undefined) {
     return {
       type: SanitizationResultType.ValidIp,
       ip: inputTrimmedAsIp,
