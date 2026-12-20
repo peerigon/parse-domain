@@ -5,6 +5,7 @@ import {
   PUBLIC_SUFFIX_MARKER_PRIVATE_START,
 } from "../config.js";
 import { toASCII } from "../punycode.js";
+import { EXCEPTION } from "../trie/characters.js";
 import { createTrieFromList } from "../trie/create-trie.js";
 import type { TrieRootNode } from "../trie/nodes.js";
 
@@ -32,6 +33,10 @@ const extractByMarkers = (listContent: string, startMarker: string, endMarker: s
 // Leading whitespace is skipped instead of reading an empty rule.
 const firstToken = (line: string) => line.trimStart().split(/\s/, 1)[0]!;
 
+// The exception mark is no part of the label, so it must stay outside the punycode.
+const ruleToASCII = (rule: string) =>
+  rule.startsWith(EXCEPTION) ? EXCEPTION + toASCII(rule.slice(EXCEPTION.length)) : toASCII(rule);
+
 const containsRule = (line: string) => !matchComment.test(line) && !matchWhitespace.test(line);
 
 const parsePsl = (listContent: string) => {
@@ -43,7 +48,7 @@ const parsePsl = (listContent: string) => {
     )
       .split(matchNewline)
       .filter((line) => containsRule(line))
-      .map((line) => toASCII(firstToken(line))),
+      .map((line) => ruleToASCII(firstToken(line))),
     private: extractByMarkers(
       listContent,
       PUBLIC_SUFFIX_MARKER_PRIVATE_START,
@@ -51,7 +56,7 @@ const parsePsl = (listContent: string) => {
     )
       .split(matchNewline)
       .filter((line) => containsRule(line))
-      .map((line) => toASCII(firstToken(line))),
+      .map((line) => ruleToASCII(firstToken(line))),
   };
 };
 

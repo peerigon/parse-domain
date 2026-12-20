@@ -7,6 +7,7 @@ import {
   PUBLIC_SUFFIX_MARKER_PRIVATE_START,
 } from "../config.js";
 import { toASCII } from "../punycode.js";
+import { lookUpTldsInTrie } from "../trie/look-up.js";
 import { buildTries } from "./build-tries.js";
 
 describe("buildTries()", () => {
@@ -45,6 +46,21 @@ describe("buildTries()", () => {
     expect(new Set(icannTrie.children.keys())).toEqual(new Set(["com", "net"]));
     expect(new Set(privateTrie.children.keys())).toEqual(new Set(["org"]));
     expect(new Set(privateTrie.children.get("org")!.children.keys())).toEqual(new Set(["example"]));
+  });
+
+  test("keeps the exception mark of internationalized exception rules", () => {
+    const listContent = [
+      PUBLIC_SUFFIX_MARKER_ICANN_START,
+      "*.example",
+      "!ä.example",
+      PUBLIC_SUFFIX_MARKER_ICANN_END,
+      PUBLIC_SUFFIX_MARKER_PRIVATE_START,
+      PUBLIC_SUFFIX_MARKER_PRIVATE_END,
+    ].join("\n");
+
+    const { icannTrie } = buildTries(listContent);
+
+    expect(lookUpTldsInTrie([toASCII("ä"), "example"], icannTrie)).toEqual(["example"]);
   });
 
   test("throws when the ICANN start marker is missing", () => {
