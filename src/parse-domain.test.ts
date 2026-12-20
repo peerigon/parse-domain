@@ -486,7 +486,7 @@ describe(parseDomain.name, () => {
       type: ParseResultType.Invalid,
       errors: expect.arrayContaining([
         expect.objectContaining({
-          type: ValidationErrorType.LabelInvalidCharacter,
+          type: ValidationErrorType.LastLabelInvalid,
           message: 'Last label "123" must not be all-numeric.',
           column: 1,
         }),
@@ -496,11 +496,23 @@ describe(parseDomain.name, () => {
       type: ParseResultType.Invalid,
       errors: expect.arrayContaining([
         expect.objectContaining({
-          type: ValidationErrorType.LabelInvalidCharacter,
+          type: ValidationErrorType.LastLabelInvalid,
           message: 'Last label "123" must not be all-numeric.',
           column: 9,
         }),
       ]),
+    });
+  });
+
+  test("does not report a last label without letters as all-numeric if it has other characters", () => {
+    expect(parseDomain("a.1_2")).toMatchObject({
+      type: ParseResultType.Invalid,
+      errors: [
+        {
+          type: ValidationErrorType.LabelInvalidCharacter,
+          column: 4,
+        },
+      ],
     });
   });
 
