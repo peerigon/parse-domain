@@ -28,6 +28,9 @@ const extractByMarkers = (listContent: string, startMarker: string, endMarker: s
   return listContent.slice(start, end);
 };
 
+// "Each line is only read up to the first whitespace" (publicsuffix/list wiki, Format)
+const firstToken = (line: string) => line.trimStart().split(/\s/, 1)[0]!;
+
 const containsRule = (line: string) => !matchComment.test(line) && !matchWhitespace.test(line);
 
 const parsePsl = (listContent: string) => {
@@ -39,7 +42,7 @@ const parsePsl = (listContent: string) => {
     )
       .split(matchNewline)
       .filter((line) => containsRule(line))
-      .map((line) => toASCII(line)),
+      .map((line) => toASCII(firstToken(line))),
     private: extractByMarkers(
       listContent,
       PUBLIC_SUFFIX_MARKER_PRIVATE_START,
@@ -47,7 +50,7 @@ const parsePsl = (listContent: string) => {
     )
       .split(matchNewline)
       .filter((line) => containsRule(line))
-      .map((line) => toASCII(line)),
+      .map((line) => toASCII(firstToken(line))),
   };
 };
 
