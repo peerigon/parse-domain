@@ -41,11 +41,6 @@ export const parseTrie = (serializedTrie: string): TrieRootNode => {
         parentNode = node;
         continue;
       }
-      case characters.RESET: {
-        addDomain();
-        parentNode = rootNode;
-        continue;
-      }
       case characters.UP: {
         if (parentNode.type === NODE_TYPE_ROOT) {
           throw new Error(
