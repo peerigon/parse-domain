@@ -116,6 +116,17 @@ describe("parseTrie()", () => {
     expectChild({ child: e, parent: root, domain: "e", childrenSize: 0 });
   });
 
+  test("when called with 'a>b>c<<d' it adds no empty node while going up two levels", () => {
+    const root = parseTrie("a>b>c<<d");
+    const a = root.children.get("a")!;
+    const b = a.children.get("b")!;
+
+    expectRoot({ root, childrenSize: 2 });
+    expectChild({ child: a, parent: root, domain: "a", childrenSize: 1 });
+    expectChild({ child: b, parent: a, domain: "b", childrenSize: 1 });
+    expectChild({ child: root.children.get("d")!, parent: root, domain: "d", childrenSize: 0 });
+  });
+
   test("when called with '<' it throws an error with a helpful error message", () => {
     expect(() => parseTrie("<")).toThrowErrorMatchingInlineSnapshot(
       `[Error: Error in serialized trie at position 0: Cannot go up, current parent node is already root]`,
