@@ -155,12 +155,13 @@ export const sanitize = (
     };
   }
 
-  // IPv6 addresses are surrounded by square brackets in URLs
+  // Only IPv6 addresses are surrounded by square brackets in URLs
   // See https://tools.ietf.org/html/rfc3986#section-3.2.2
-  const inputTrimmedAsIp = input.replaceAll(/^\[|]$/g, "");
+  const isBracketed = input.startsWith("[") && input.endsWith("]");
+  const inputTrimmedAsIp = isBracketed ? input.slice(1, -1) : input;
   const ipVersionOfInput = ipVersion(inputTrimmedAsIp);
 
-  if (ipVersionOfInput !== undefined) {
+  if (ipVersionOfInput !== undefined && (!isBracketed || ipVersionOfInput === 6)) {
     return {
       type: SanitizationResultType.ValidIp,
       ip: inputTrimmedAsIp,
