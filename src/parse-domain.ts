@@ -164,9 +164,10 @@ export const parseDomain = (
   parsedPrivateTrie ??= parseTrie(privateTrie);
 
   const icannTlds = lookUpTldsInTrie(labels, parsedIcannTrie);
-  const privateTlds = lookUpTldsInTrie(labels, parsedPrivateTrie);
+  // The publicsuffix.org algorithm runs over the whole list, both sections at once.
+  const tlds = lookUpTldsInTrie(labels, parsedIcannTrie, parsedPrivateTrie);
 
-  if (icannTlds.length === 0 && privateTlds.length === 0) {
+  if (tlds.length === 0) {
     return {
       type: ParseResultType.NotListed,
       hostname: domain,
@@ -174,8 +175,7 @@ export const parseDomain = (
     };
   }
 
-  const indexOfPublicSuffixDomain =
-    labels.length - Math.max(privateTlds.length, icannTlds.length) - 1;
+  const indexOfPublicSuffixDomain = labels.length - tlds.length - 1;
 
   const indexOfIcannDomain = labels.length - icannTlds.length - 1;
 
