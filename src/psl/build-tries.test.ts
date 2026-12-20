@@ -29,6 +29,24 @@ describe("buildTries()", () => {
     expect(privateTrie.children.has(toASCII(exampleDomain2))).toBe(true);
   });
 
+  test("reads each rule line only up to the first whitespace", () => {
+    const listContent = [
+      PUBLIC_SUFFIX_MARKER_ICANN_START,
+      "com // trailing comment",
+      "\tnet",
+      PUBLIC_SUFFIX_MARKER_ICANN_END,
+      PUBLIC_SUFFIX_MARKER_PRIVATE_START,
+      "  example.org",
+      PUBLIC_SUFFIX_MARKER_PRIVATE_END,
+    ].join("\n");
+
+    const { icannTrie, privateTrie } = buildTries(listContent);
+
+    expect(new Set(icannTrie.children.keys())).toEqual(new Set(["com", "net"]));
+    expect(new Set(privateTrie.children.keys())).toEqual(new Set(["org"]));
+    expect(new Set(privateTrie.children.get("org")!.children.keys())).toEqual(new Set(["example"]));
+  });
+
   test("throws when the ICANN start marker is missing", () => {
     const listContent = [""].join("\n");
 
