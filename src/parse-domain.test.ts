@@ -204,6 +204,14 @@ describe(parseDomain.name, () => {
     }
   });
 
+  test("only accepts square brackets around a complete IPv6 address", () => {
+    for (const input of ["[127.0.0.1]", "[::1", "::1]"]) {
+      expect(parseDomain(input)).toMatchObject({
+        type: ParseResultType.Invalid,
+      });
+    }
+  });
+
   test("returns type ParseResultType.Reserved for all reserved TLDs according to RFC 6761, 6762", () => {
     expect(parseDomain("example")).toMatchObject({
       type: ParseResultType.Reserved,

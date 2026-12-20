@@ -1,4 +1,4 @@
-import { ipVersion } from "is-ip";
+import { ipVersion, isIPv6 } from "is-ip";
 
 import type { NO_HOSTNAME } from "./from-url.js";
 import type { Label } from "./parse-domain.js";
@@ -155,10 +155,15 @@ export const sanitize = (
     };
   }
 
-  // IPv6 addresses are surrounded by square brackets in URLs
+  // Only IPv6 addresses are surrounded by square brackets in URLs
   // See https://tools.ietf.org/html/rfc3986#section-3.2.2
-  const inputTrimmedAsIp = input.replaceAll(/^\[|]$/g, "");
-  const ipVersionOfInput = ipVersion(inputTrimmedAsIp);
+  const isBracketed = input.startsWith("[") && input.endsWith("]");
+  const inputTrimmedAsIp = isBracketed ? input.slice(1, -1) : input;
+  const ipVersionOfInput = isBracketed
+    ? isIPv6(inputTrimmedAsIp)
+      ? 6
+      : undefined
+    : ipVersion(inputTrimmedAsIp);
 
   if (ipVersionOfInput !== undefined) {
     return {
