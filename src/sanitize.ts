@@ -129,7 +129,7 @@ const createLabelInvalidCharacterError = (
 
 const createLastLabelInvalidError = (label: string, column: number) => {
   return {
-    type: ValidationErrorType.LabelInvalidCharacter,
+    type: ValidationErrorType.LastLabelInvalid,
     message: `Last label "${label}" must not be all-numeric.`,
     column,
   };
@@ -263,7 +263,7 @@ const validateLabels = {
       lastLabel = label;
     }
 
-    if (lastLabel !== undefined && !/[a-z-]/iu.test(lastLabel)) {
+    if (lastLabel !== undefined && /^\d+$/.test(lastLabel)) {
       labelValidationErrors.push(
         createLastLabelInvalidError(lastLabel, column - lastLabel.length - LABEL_SEPARATOR.length),
       );
