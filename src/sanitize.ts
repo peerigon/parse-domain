@@ -230,7 +230,11 @@ const validateLabels = {
 
       if (invalidCharacter) {
         labelValidationErrors.push(
-          createLabelInvalidCharacterError(label, invalidCharacter[0], invalidCharacter.index + 1),
+          createLabelInvalidCharacterError(
+            label,
+            invalidCharacter[0],
+            column + invalidCharacter.index,
+          ),
         );
       }
       if (label.startsWith("-")) {
