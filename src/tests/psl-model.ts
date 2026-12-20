@@ -107,6 +107,8 @@ export const suffixLengths = (
   if (exceptions.length > 0) {
     reached.add("exception");
     if (exceptions.length > 1) reached.add("nested-exceptions");
+    // A rule below the exception matches too, yet the exception still prevails.
+    if (longest > Math.max(...exceptions) + 1) reached.add("rule-below-exception");
     return [Math.max(...exceptions)];
   }
   if (longest === 0 && rules.topLabels.has(lower.at(-1)!)) {

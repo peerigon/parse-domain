@@ -416,6 +416,18 @@ const constructed = [
       }),
   },
   {
+    name: "normal rule below an exception",
+    enters: ["rule-below-exception"],
+    build: (): History =>
+      history({
+        icann: [
+          spec({ kind: "exception", labels: ["c"], extra: "a" }),
+          spec({ labels: ["b", "a", "c"] }),
+        ],
+        hosts: [["a", "b", "a", "c"]],
+      }),
+  },
+  {
     name: "wildcard",
     enters: ["wildcard"],
     build: (): History =>
@@ -475,6 +487,7 @@ const histories = {
   states: [
     "exception",
     "nested-exceptions",
+    "rule-below-exception",
     "wildcard",
     "path-only",
     "deep-rule",
