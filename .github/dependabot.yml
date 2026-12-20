@@ -23,6 +23,11 @@ updates:
           - "@vitest/*"
     cooldown:
       default-days: 7
+    ignore:
+      # v10 needs conventional-changelog-writer 9, which semantic-release 25 doesn't use yet.
+      # Lift this together with the upgrade to semantic-release 26.
+      - dependency-name: "conventional-changelog-conventionalcommits"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
