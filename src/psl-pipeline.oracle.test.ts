@@ -70,8 +70,8 @@ import { serializeTrie } from "./trie/serialize-trie.js";
 
 const LABELS = ["a", "b", "c", "ä"] as const;
 const HOST_LABELS = ["a", "b", "c", "A", "B", "C", "xn--4ca"] as const;
-const LEADS = ["", "", "", " ", "\t"] as const;
-const TRAILS = ["", "", "", " ", "\t", " // note", "\textra"] as const;
+const LEADS = ["", "", "", " ", "\t", "\u{A0}"] as const;
+const TRAILS = ["", "", "", " ", "\t", " // note", "\textra", "\u{FEFF}", "\u{3000}extra"] as const;
 
 type RuleSpec = {
   kind: "plain" | "wildcard" | "exception";
@@ -229,6 +229,7 @@ const model = (plan: Plan): Expected => {
     if (spec.trail.includes("//")) reached.add("inline-comment");
     if (spec.trail.startsWith("\t") && spec.trail !== "\t") reached.add("tab-separated");
     if (spec.labels.includes("ä")) reached.add("idn");
+    if (/[^\t -~]/u.test(spec.lead + spec.trail)) reached.add("unicode-whitespace");
   }
   if (plan.rules.icann.some((rule) => rule.split(".").length >= 3)) reached.add("deep-rule");
 
@@ -456,6 +457,12 @@ const constructed = [
     build: (): History => history({ icann: [spec({ labels: ["a", "b"], lead: " " })] }),
   },
   {
+    name: "non-ASCII whitespace",
+    enters: ["unicode-whitespace"],
+    build: (): History =>
+      history({ icann: [spec({ labels: ["a", "b"], lead: "\u{A0}", trail: "\u{3000}extra" })] }),
+  },
+  {
     name: "tab-separated text",
     enters: ["tab-separated"],
     build: (): History => history({ icann: [spec({ labels: ["a", "b"], trail: "\textra" })] }),
@@ -494,6 +501,7 @@ const histories = {
     "inline-comment",
     "leading-whitespace",
     "tab-separated",
+    "unicode-whitespace",
     "idn",
     "crlf",
     "missing-marker",

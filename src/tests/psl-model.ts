@@ -17,9 +17,41 @@ export type RuleSet = {
   tails: Set<string>;
 };
 
-/** ASCII-only lowercasing: DNS names compare case-insensitively in ASCII only. */
+/** ASCII-only lowercasing, for rules: the list holds them in ASCII or punycode. */
 export const asciiLower = (text: string): string =>
   text.replaceAll(/[A-Z]/g, (char) => char.toLowerCase());
+
+/**
+ * How a hostname's labels are compared with the rules: lowercased by Unicode's default mapping, so
+ * the Kelvin sign (U+212A) matches "k". The format asks for hostnames "canonicalized in the normal
+ * way for hostnames - lower-case, Punycode", and IDNA (UTS-46) maps U+212A to "k" as well (decision
+ * by Johannes Ewald, GitHub jhnns, 2026-12-20).
+ */
+export const hostLower = (text: string): string => text.toLowerCase();
+
+/**
+ * "Whitespace" in a rule line is every character of JavaScript's \s class: Unicode's space
+ * separators, the line terminators, tab, vertical tab, form feed, NBSP and the byte order mark
+ * (decision by Johannes Ewald, GitHub jhnns, 2026-12-20).
+ */
+const WHITESPACE = new Set(
+  [
+    0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x20, 0xa0, 0x16_80, 0x20_00, 0x20_01, 0x20_02, 0x20_03, 0x20_04,
+    0x20_05, 0x20_06, 0x20_07, 0x20_08, 0x20_09, 0x20_0a, 0x20_28, 0x20_29, 0x20_2f, 0x20_5f,
+    0x30_00, 0xfe_ff,
+  ].map((codePoint) => String.fromCodePoint(codePoint)),
+);
+
+/** The first run of non-whitespace characters in a line, or "" if there is none. */
+const firstToken = (line: string): string => {
+  let token = "";
+
+  for (const char of line) {
+    if (!WHITESPACE.has(char)) token += char;
+    else if (token !== "") break;
+  }
+  return token;
+};
 
 /** A rule in punycode and lowercase, label by label (node:url, not production's). */
 export const toAsciiRule = (rule: string): string =>
@@ -40,7 +72,7 @@ export const readSection = (psl: string, name: "ICANN" | "PRIVATE"): Array<strin
   return psl
     .slice(start, end)
     .split(/\r?\n/)
-    .map((line) => line.trimStart().split(/\s/, 1)[0]!)
+    .map((line) => firstToken(line))
     .filter((rule) => rule !== "" && !rule.startsWith("//"))
     .map((rule) => (rule.startsWith("!") ? `!${toAsciiRule(rule.slice(1))}` : toAsciiRule(rule)));
 };
@@ -84,7 +116,7 @@ export const suffixLengths = (
   rules: RuleSet,
   reached: Set<string> = new Set(),
 ): Array<number> => {
-  const lower = labels.map((label) => asciiLower(label));
+  const lower = labels.map((label) => hostLower(label));
   const tail = (k: number) => lower.slice(lower.length - k).join(".");
   const exceptions: Array<number> = [];
   let longest = 0;
@@ -104,16 +136,20 @@ export const suffixLengths = (
       reached.add("path-only");
     }
   }
+  const folded = (k: number) =>
+    k > 0 && labels.slice(-k).some((label) => hostLower(label) !== asciiLower(label));
   if (exceptions.length > 0) {
     reached.add("exception");
     if (exceptions.length > 1) reached.add("nested-exceptions");
     // A rule below the exception matches too, yet the exception still prevails.
     if (longest > Math.max(...exceptions) + 1) reached.add("rule-below-exception");
+    if (folded(Math.max(...exceptions))) reached.add("unicode-fold");
     return [Math.max(...exceptions)];
   }
   if (longest === 0 && rules.topLabels.has(lower.at(-1)!)) {
     reached.add("implicit-tld");
     return [1];
   }
+  if (folded(longest)) reached.add("unicode-fold");
   return [longest];
 };

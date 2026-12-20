@@ -33,7 +33,10 @@ the label left of it, `subDomains` the labels before that, and every label
 keeps the caller's case (README, "Effective top-level domains" and "`domain`
 can also be `undefined`"; the test "accepts uppercase letters and preserves
 the case"). A top-level label in the list counts as a suffix even when no rule
-matches it, as the algorithm's implicit `*` rule says (`ck` from `*.ck`). The
+matches it, as the algorithm's implicit `*` rule says (`ck` from `*.ck`).
+Labels compare with the rules after Unicode lowercasing, so under lax
+validation the Kelvin sign (U+212A) matches `k` (decision by Johannes Ewald,
+GitHub jhnns, 2026-12-20). The
 type follows the README's "Expected output": an input that is no string is
 invalid, an IPv4 or IPv6 address is an IP, `""` and the five reserved
 top-level domains in any case are reserved (decision by Johannes Ewald, GitHub
@@ -91,7 +94,7 @@ import { vi } from "vitest";
 import { NO_HOSTNAME } from "./from-url.js";
 import { parseDomain } from "./parse-domain.js";
 import { Validation } from "./sanitize.js";
-import { asciiLower, readSection, suffixLengths, toRuleSet } from "./tests/psl-model.js";
+import { hostLower, readSection, suffixLengths, toRuleSet } from "./tests/psl-model.js";
 
 const fixturePath = new URL("tests/fixtures/public-suffix-list.txt", import.meta.url);
 
@@ -123,7 +126,7 @@ const wholeSet = toRuleSet([...icannRules, ...privateRules]);
 // Histories
 
 const RESERVED = new Set(["localhost", "local", "example", "invalid", "test"]);
-const CASE_MODES = ["as-is", "upper", "mixed"] as const;
+const CASE_MODES = ["as-is", "upper", "mixed", "kelvin"] as const;
 const VALIDATIONS = ["default", "STRICT", "LAX"] as const;
 const NON_STRINGS = ["NO_HOSTNAME", "undefined", "null", "number", "boolean", "object"] as const;
 
@@ -221,14 +224,17 @@ const arbitrary: fc.Arbitrary<History> = fc.oneof(
   },
 );
 
+// "kelvin" writes every k as the Kelvin sign (U+212A), whose lowercase is "k".
 const applyCase = (text: string, mode: LabelsHistory["caseMode"]) =>
-  mode === "upper"
-    ? text.toUpperCase()
-    : mode === "mixed"
-      ? text.replaceAll(/[a-z]/g, (char, offset: number) =>
-          offset % 2 === 0 ? char.toUpperCase() : char,
-        )
-      : text;
+  mode === "kelvin"
+    ? text.replaceAll(/k/gi, "\u{212A}")
+    : mode === "upper"
+      ? text.toUpperCase()
+      : mode === "mixed"
+        ? text.replaceAll(/[a-z]/g, (char, offset: number) =>
+            offset % 2 === 0 ? char.toUpperCase() : char,
+          )
+        : text;
 
 const hostnameOf = (history: LabelsHistory) => {
   const suffix =
@@ -381,7 +387,7 @@ const hostnameReading = (input: string, lax: boolean, reached: Set<string>): Res
     return { type: "INVALID", hostname: input, errors };
   }
 
-  if (RESERVED.has(asciiLower(labels.at(-1)!))) {
+  if (RESERVED.has(hostLower(labels.at(-1)!))) {
     reached.add(RESERVED.has(labels.at(-1)!) ? "reserved" : "reserved-uppercase");
     return { type: "RESERVED", hostname: input, labels };
   }
@@ -567,6 +573,12 @@ const constructed = [
     build: (): History => labelsHistory({ prefix: ["a"], suffix: "github.io" }),
   },
   {
+    name: "Kelvin sign in a listed suffix",
+    enters: ["unicode-fold"],
+    build: (): History =>
+      labelsHistory({ prefix: ["a"], suffix: "kr", caseMode: "kelvin", validation: "LAX" }),
+  },
+  {
     name: "uppercase reserved",
     enters: ["reserved-uppercase"],
     build: (): History => labelsHistory({ prefix: ["a"], suffix: "local", caseMode: "upper" }),
@@ -659,6 +671,7 @@ const histories = {
     "implicit-tld",
     "listed-private",
     "reserved-uppercase",
+    "unicode-fold",
     "ip",
     "overlong",
     "error-in-later-label",
@@ -699,7 +712,7 @@ oracleProperty({
     authority:
       'README, "Effective top-level domains", "Effective TLDs !== TLDs acknowledged by ICANN", "`domain` can also be `undefined`"; test "accepts uppercase letters and preserves the case"; publicsuffix.org, "Algorithm".',
     limits:
-      "Rules below an exception never occur in today's list; the PSL pipeline oracle checks them over generated lists.",
+      "Runs on the fixture list only. How the two sections combine is not checked on generated lists: the fixture has no exception in one section that covers a rule in the other. Rules below an exception within one section are checked over generated lists by the PSL pipeline oracle.",
   },
   histories,
   resolve,
