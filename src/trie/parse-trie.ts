@@ -16,6 +16,8 @@ export const parseTrie = (serializedTrie: string): TrieRootNode => {
   let node = rootNode as TrieNode;
 
   const addDomain = () => {
+    // Closing several levels at once ("<<") leaves no label in between.
+    if (domain === "") return;
     const isRule = !domain.startsWith(characters.NOT_A_RULE);
 
     node = createOrGetChild(
@@ -58,9 +60,7 @@ export const parseTrie = (serializedTrie: string): TrieRootNode => {
     domain += char;
   }
 
-  if (domain !== "") {
-    addDomain();
-  }
+  addDomain();
 
   return rootNode;
 };
