@@ -8,6 +8,8 @@ export const lookUpTldsInTrie = (labels: Array<Label>, trie: TrieNode): Array<La
   let node = trie;
   // Only labels up to the last node that actually ends a rule are part of the public suffix.
   let ruleLength = 0;
+  // An exception prevails over every rule; of two exceptions, the longest (most specific) one.
+  let exceptionLength = -1;
 
   while (labelsToCheck.length > 0) {
     const label = labelsToCheck.pop()!;
@@ -16,9 +18,9 @@ export const lookUpTldsInTrie = (labels: Array<Label>, trie: TrieNode): Array<La
     const hasWildcard = node.children.has(characters.WILDCARD);
 
     if (hasWildcard && node.children.has(characters.EXCEPTION + labelLowerCase)) {
-      // The exception rule makes the parent the public suffix, even if it is not a rule itself
-      ruleLength = tlds.length;
-      break;
+      // The exception rule makes the parent the public suffix, even if it is not a rule itself.
+      // Deeper rules may still hold a longer exception, so the walk goes on.
+      exceptionLength = tlds.length;
     }
 
     // Explicit children are more specific than a wildcard (e.g. *.mtls.run.app vs. *.run.app),
@@ -44,5 +46,7 @@ export const lookUpTldsInTrie = (labels: Array<Label>, trie: TrieNode): Array<La
     }
   }
 
-  return tlds.slice(tlds.length - ruleLength);
+  const suffixLength = exceptionLength === -1 ? ruleLength : exceptionLength;
+
+  return tlds.slice(tlds.length - suffixLength);
 };

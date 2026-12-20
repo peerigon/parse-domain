@@ -21,6 +21,14 @@ describe(lookUpTldsInTrie.name, () => {
     expect(lookUp("a.b.ck")).toEqual(["b", "ck"]);
   });
 
+  test("lets the longest matching exception rule win", () => {
+    const nestedTrie = createTrieFromList(["*.a", "!b.a", "*.b.a", "!c.b.a"]);
+    const lookUpNested = (hostname: string) => lookUpTldsInTrie(hostname.split("."), nestedTrie);
+
+    expect(lookUpNested("x.b.a")).toEqual(["a"]);
+    expect(lookUpNested("x.c.b.a")).toEqual(["b", "a"]);
+  });
+
   test("ignores nodes that only exist as a path to deeper rules", () => {
     const deepTrie = createTrieFromList(["com", "*.001.test.platform.salesforce.com"]);
     const lookUpDeep = (hostname: string) => lookUpTldsInTrie(hostname.split("."), deepTrie);
