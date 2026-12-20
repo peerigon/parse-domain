@@ -336,6 +336,16 @@ describe(parseDomain.name, () => {
       ]),
     });
 
+    // The column points at the first character over the limit, not at the end
+    expect(parseDomain("x".repeat(300))).toMatchObject({
+      errors: expect.arrayContaining([
+        expect.objectContaining({
+          type: ValidationErrorType.DomainMaxLength,
+          column: 254,
+        }),
+      ]),
+    });
+
     // Multiple labels
     expect(parseDomain(Array.from({ length: 128 }, () => "x").join("."))).toMatchObject({
       type: ParseResultType.Invalid,
