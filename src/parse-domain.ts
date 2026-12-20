@@ -101,14 +101,11 @@ export type ParseResult =
   | ParseResultNotListed
   | ParseResultListed;
 
-const getAtIndex = <Item>(array: Array<Item>, index: number): Item | undefined => {
-  return index >= 0 && index < array.length ? array[index] : undefined;
-};
-
 const splitLabelsIntoDomains = (labels: Array<Label>, index: number): ParseResultListedDomains => {
   return {
     subDomains: labels.slice(0, Math.max(0, index)),
-    domain: getAtIndex(labels, index),
+    // index is at most labels.length - 1: the suffix never covers fewer than 0 labels.
+    domain: index >= 0 ? labels[index] : undefined,
     topLevelDomains: labels.slice(index + 1),
   };
 };
