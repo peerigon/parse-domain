@@ -25,7 +25,8 @@ updates:
       default-days: 7
     ignore:
       # v10 needs conventional-changelog-writer 9, which semantic-release 25 doesn't use yet.
-      # Lift this together with the upgrade to semantic-release 26.
+      # TODO: Once we can use @peerigon/configs 28.0.3 or later (it loads its own copy of the
+      # preset), remove this rule and the conventional-changelog-conventionalcommits devDependency.
       - dependency-name: "conventional-changelog-conventionalcommits"
         update-types: ["version-update:semver-major"]
 
