@@ -76,6 +76,7 @@
     "@tanstack/oracles": "^0.0.7",
     "@types/node": "^26.6.6",
     "@vitest/coverage-v8": "^5.1.1",
+    "conventional-changelog-conventionalcommits": "^9.3.1",
     "eslint": "^10.13.0",
     "fast-check": "^4.11.0",
     "husky": "^9.1.7",

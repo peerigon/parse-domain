@@ -23,6 +23,12 @@ updates:
           - "@vitest/*"
     cooldown:
       default-days: 7
+    ignore:
+      # v10 needs conventional-changelog-writer 9, which semantic-release 25 doesn't use yet.
+      # TODO: Once we can use @peerigon/configs 28.0.3 or later (it loads its own copy of the
+      # preset), remove this rule and the conventional-changelog-conventionalcommits devDependency.
+      - dependency-name: "conventional-changelog-conventionalcommits"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
