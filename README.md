@@ -137,6 +137,19 @@ const parseResult = parseDomain("_jabber._tcp.gmail.com", {
 console.log(parseResult.type === ParseResultType.Listed); // true
 ```
 
+Both modes reject empty labels. For example, `.reflectoring.io` starts with an empty label. If your input field accepts a single leading dot left over from removing a subdomain, strip it **before** parsing the pasted hostname:
+
+```javascript
+import { parseDomain } from "parse-domain";
+
+const pasted = ".reflectoring.io";
+const result = parseDomain(pasted.replace(/^\.(?=[^.])/, ""));
+
+console.log(result.hostname); // "reflectoring.io"
+```
+
+This leaves `..reflectoring.io` and `a..example.com` invalid.
+
 See also [#134](https://github.com/peerigon/parse-domain/issues/134) for the discussion.
 
 ### 👉 IP addresses
